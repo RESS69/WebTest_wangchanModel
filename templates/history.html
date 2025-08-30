@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ประวัติการทำนาย</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <div class="container">
+      <h1>ประวัติการทำนาย</h1>
+      <a class="btn-link" href="{{ url_for('index') }}">← กลับหน้าแรก</a>
+
+      <div class="card">
+        <h3>บันทึกจากฐานข้อมูล (ล่าสุด 50 รายการ)</h3>
+        {% if db_rows %}
+        <table>
+          <thead><tr><th>เวลา (UTC)</th><th>ผลลัพธ์</th><th>ข้อความ</th></tr></thead>
+          <tbody>
+            {% for r in db_rows %}
+            <tr>
+              <td style="white-space:nowrap">{{ r.created_at }}</td>
+              <td><span class="pill">{{ r.label }}</span></td>
+              <td class="text">{{ r.text }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+          <p>ยังไม่มีข้อมูลในฐานข้อมูล</p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h3>ประวัติในเซสชัน</h3>
+        {% if session_hist %}
+          <ul class="history-list">
+            {% for h in session_hist %}
+            <li>
+              <div class="hist-label">{{ h.label }}</div>
+              <div class="hist-text">{{ h.text }}</div>
+              <div class="hist-ts">{{ h.ts }}</div>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>ยังไม่มีประวัติในเซสชัน</p>
+        {% endif %}
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Thai Sentiment (Flask)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <div class="container">
+      <h1>วิเคราะห์ข้อความ (ภาษาไทยเท่านั้น)</h1>
+      <form action="/predict" method="post" class="card">
+        <label for="text">พิมพ์ข้อความภาษาไทย</label>
+        <textarea id="text" name="text" rows="4" placeholder="เช่น วันนี้อารมณ์ดีมาก">{{ request.form.get('text', text or '') if request.method == 'POST' else '' }}</textarea>
+        <div class="row">
+          <button type="submit">วิเคราะห์ข้อความ</button>
+          <a class="btn-link" href="{{ url_for('history_page') }}">ดูประวัติทั้งหมด</a>
+        </div>
+        <p class="hint">ระบบจะปฏิเสธข้อความที่ไม่ใช่ภาษาไทย นะจ๊ะ</p>
+      </form>
+
+      {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+      {% endif %}
+
+      {% if label %}
+        <div class="result card">
+          <h2>ผลลัพธ์: <span class="pill">{{ label }}</span></h2>
+          {% if dist %}
+          <h3>ความน่าจะเป็นของแต่ละคลาส</h3>
+          <table>
+            <thead><tr><th>คลาส</th><th>ความน่าจะเป็น</th></tr></thead>
+            <tbody>
+              {% for item in dist %}
+              <tr>
+                <td>{{ item.label }}</td>
+                <td>{{ '%.2f' % (item.prob*100) }}%</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% endif %}
+          {% if text %}
+          <details>
+            <summary>ข้อความที่ส่ง</summary>
+            <p class="text">{{ text }}</p>
+          </details>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if history and history|length > 0 %}
+        <div class="card">
+          <h3>ประวัติในเซสชันล่าสุด</h3>
+          <ul class="history-list">
+            {% for h in history %}
+            <li>
+              <div class="hist-label">{{ h.label }}</div>
+              <div class="hist-text">{{ h.text }}</div>
+              <div class="hist-ts">{{ h.ts }}</div>
+            </li>
+            {% endfor %}
+          </ul>
+          <form action="{{ url_for('clear_history') }}" method="post">
+            <button type="submit" class="btn-secondary">ล้างประวัติในเซสชัน</button>
+          </form>
+        </div>
+      {% endif %}
+
+    </div>
+  </body>
+</html>
